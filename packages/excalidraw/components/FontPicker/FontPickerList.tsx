@@ -329,8 +329,17 @@ export const FontPickerList = React.memo(
     );
 
     const availableFilteredFonts = useMemo(
-      () => filteredFonts.filter((font) => !sceneFamilies.has(font.value)),
+      () =>
+        filteredFonts.filter(
+          (font) => !sceneFamilies.has(font.value) && !isLocalFontId(font.value),
+        ),
       [filteredFonts, sceneFamilies],
+    );
+
+    const availableLocalFilteredFonts = useMemo(
+      () =>
+        localFilteredFonts.filter((font) => !sceneFamilies.has(font.value)),
+      [localFilteredFonts, sceneFamilies],
     );
 
     const FontPickerListItem = ({
@@ -421,10 +430,10 @@ export const FontPickerList = React.memo(
       );
     }
 
-    if (localFilteredFonts.length > 0 && isLocalFontSupported()) {
+    if (availableLocalFilteredFonts.length > 0 && isLocalFontSupported()) {
       groups.push(
         <DropdownMenuGroup title={t("fontList.localFonts")} key="group_3">
-          {localFilteredFonts.map((font, index) => (
+          {availableLocalFilteredFonts.map((font, index) => (
             <FontPickerListItem
               key={font.value}
               font={font}
