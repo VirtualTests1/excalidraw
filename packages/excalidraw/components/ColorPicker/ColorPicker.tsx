@@ -27,6 +27,7 @@ import {
 } from "../../hooks/useTextEditorFocus";
 
 import { ColorInput } from "./ColorInput";
+import { ColorWheel } from "./ColorWheel";
 import { Picker } from "./Picker";
 import PickerHeading from "./PickerHeading";
 import { TopPicks } from "./TopPicks";
@@ -97,6 +98,12 @@ const ColorPickerPopupContent = ({
         colorPickerType={type}
         placeholder={t("colorPicker.color")}
       />
+      {!isCompactMode && (
+        <div>
+          <PickerHeading>{t("colorPicker.colorWheel")}</PickerHeading>
+          <ColorWheel color={color} onChange={onChange} />
+        </div>
+      )}
     </div>
   );
 
@@ -109,7 +116,7 @@ const ColorPickerPopupContent = ({
   return (
     <PropertiesPopover
       container={container}
-      style={{ maxWidth: "13rem" }}
+      style={{ maxWidth: isCompactMode ? "13rem" : "18rem" }}
       // Improve focus handling for text editing scenarios
       preventAutoFocusOnTouch={!!appState.editingTextElement}
       onFocusOutside={(event) => {
