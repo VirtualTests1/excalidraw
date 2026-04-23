@@ -14,11 +14,19 @@ import {
   debounce,
   FONT_FAMILY,
   getFontFamilyString,
+  getLocalFontFamily,
+  isLocalFontId,
 } from "@excalidraw/common";
 
 import type { ValueOf } from "@excalidraw/common/utility-types";
 
 import { Fonts } from "../../fonts";
+import {
+  isLocalFontSupported,
+  queryLocalFonts,
+  getLocalFontId,
+  loadLocalFontFace,
+} from "../../fonts/LocalFonts";
 import { t } from "../../i18n";
 import {
   useApp,
@@ -113,7 +121,35 @@ export const FontPickerList = React.memo(
     const stylesPanelMode = useStylesPanelMode();
 
     const [searchTerm, setSearchTerm] = useState("");
+    const [localFonts, setLocalFonts] = useState<
+      { family: string; id: number }[]
+    >([]);
+    const [localFontsLoaded, setLocalFontsLoaded] = useState(false);
     const inputRef = useRef<HTMLInputElement>(null);
+
+    useEffect(() => {
+      if (isLocalFontSupported() && !localFontsLoaded) {
+        queryLocalFonts().then((fonts) => {
+          const localFontData = fonts.map((font) => ({
+            family: font.family,
+            id: getLocalFontId(font.family)!,
+          }));
+          setLocalFonts(localFontData);
+          setLocalFontsLoaded(true);
+        });
+      }
+    }, [localFontsLoaded]);
+
+    const localFontDescriptors = useMemo(
+      () =>
+        localFonts.map((font) => ({
+          value: font.id,
+          icon: FontFamilyNormalIcon,
+          text: font.family,
+        })),
+      [localFonts],
+    );
+
     const allFonts = useMemo(
       () =>
         Array.from(Fonts.registered.entries())
@@ -167,14 +203,22 @@ export const FontPickerList = React.memo(
       [allFonts, sceneFamilies, showDeprecatedFonts],
     );
 
+    const localFilteredFonts = useMemo(
+      () =>
+        localFontDescriptors.filter((font) =>
+          font.text?.toLowerCase().includes(searchTerm),
+        ),
+      [localFontDescriptors, searchTerm],
+    );
+
     const filteredFonts = useMemo(
       () =>
         arrayToList(
-          [...sceneFonts, ...availableFonts].filter((font) =>
-            font.text?.toLowerCase().includes(searchTerm),
+          [...sceneFonts, ...availableFonts, ...localFontDescriptors].filter(
+            (font) => font.text?.toLowerCase().includes(searchTerm),
           ),
         ),
-      [sceneFonts, availableFonts, searchTerm],
+      [sceneFonts, availableFonts, localFontDescriptors, searchTerm],
     );
 
     const hoveredFont = useMemo(() => {
@@ -208,7 +252,7 @@ export const FontPickerList = React.memo(
 
     // Create a wrapped onSelect function that preserves caret position
     const wrappedOnSelect = useCallback(
-      (fontFamily: FontFamilyValues) => {
+      async (fontFamily: FontFamilyValues) => {
         // Save caret position before font selection if editing text
         let savedSelection: { start: number; end: number } | null = null;
         if (app.state.editingTextElement) {
@@ -220,6 +264,14 @@ export const FontPickerList = React.memo(
               start: textEditor.selectionStart,
               end: textEditor.selectionEnd,
             };
+          }
+        }
+
+        // If it's a local font, load it first
+        if (isLocalFontId(fontFamily)) {
+          const familyName = getLocalFontFamily(fontFamily);
+          if (familyName) {
+            await loadLocalFontFace(familyName);
           }
         }
 
@@ -332,7 +384,9 @@ export const FontPickerList = React.memo(
               )
             }
             textStyle={{
-              fontFamily: getFontFamilyString({ fontFamily: font.value }),
+              fontFamily: isLocalFontId(font.value)
+                ? getLocalFontFamily(font.value) || "sans-serif"
+                : getFontFamilyString({ fontFamily: font.value }),
             }}
           >
             {font.text}
@@ -361,6 +415,20 @@ export const FontPickerList = React.memo(
               key={font.value}
               font={font}
               order={index + sceneFilteredFonts.length}
+            />
+          ))}
+        </DropdownMenuGroup>,
+      );
+    }
+
+    if (localFilteredFonts.length > 0 && isLocalFontSupported()) {
+      groups.push(
+        <DropdownMenuGroup title={t("fontList.localFonts")} key="group_3">
+          {localFilteredFonts.map((font, index) => (
+            <FontPickerListItem
+              key={font.value}
+              font={font}
+              order={index + sceneFilteredFonts.length + availableFilteredFonts.length}
             />
           ))}
         </DropdownMenuGroup>,

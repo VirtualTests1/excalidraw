@@ -17,6 +17,8 @@ import {
   ENV,
   FONT_FAMILY,
   getFontFamilyFallbacks,
+  getGenericFontFamilyFallback,
+  isLocalFontId,
   WINDOWS_EMOJI_FALLBACK_FONT,
 } from "./constants";
 
@@ -28,6 +30,20 @@ let mockDateTime: string | null = null;
 
 export const setDateTimeForTests = (dateTime: string) => {
   mockDateTime = dateTime;
+};
+
+const localFontFamilyMap: Map<number, string> = new Map();
+
+export const registerLocalFontFamily = (id: number, family: string) => {
+  localFontFamilyMap.set(id, family);
+};
+
+export const getLocalFontFamily = (id: number): string | undefined => {
+  return localFontFamilyMap.get(id);
+};
+
+export const clearLocalFontFamilies = () => {
+  localFontFamilyMap.clear();
 };
 
 export const getDateTime = () => {
@@ -96,6 +112,15 @@ export const getFontFamilyString = ({
 }: {
   fontFamily: FontFamilyValues;
 }) => {
+  if (isLocalFontId(fontFamily)) {
+    const familyName = getLocalFontFamily(fontFamily);
+    if (familyName) {
+      const genericFallback = getGenericFontFamilyFallback(fontFamily);
+      return `"${familyName}", ${genericFallback}, ${WINDOWS_EMOJI_FALLBACK_FONT}`;
+    }
+    return WINDOWS_EMOJI_FALLBACK_FONT;
+  }
+
   for (const [fontFamilyString, id] of Object.entries(FONT_FAMILY)) {
     if (id === fontFamily) {
       return `${fontFamilyString}${getFontFamilyFallbacks(id)
