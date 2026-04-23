@@ -156,6 +156,12 @@ export const FONT_FAMILY_FALLBACKS = {
   [WINDOWS_EMOJI_FALLBACK_FONT]: 1000,
 };
 
+export const LOCAL_FONT_ID_START = 10000;
+
+export const isLocalFontId = (id: number): boolean => {
+  return id >= LOCAL_FONT_ID_START;
+};
+
 export function getGenericFontFamilyFallback(
   fontFamily: number,
 ): keyof typeof FONT_FAMILY_GENERIC_FALLBACKS {

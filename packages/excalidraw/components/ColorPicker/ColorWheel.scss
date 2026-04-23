@@ -1,0 +1,65 @@
+@use "../../css/variables.module" as *;
+
+.excalidraw {
+  .color-wheel-container {
+    display: flex;
+    gap: 0.75rem;
+    padding: 0.5rem;
+    align-items: flex-start;
+  }
+
+  .color-wheel-sv-container {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid var(--default-border-color);
+    cursor: crosshair;
+  }
+
+  .color-wheel-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .color-wheel-sv-pointer {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid white;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3), inset 0 0 0 1px rgba(0, 0, 0, 0.3);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .color-wheel-hue-container {
+    position: relative;
+    width: 20px;
+    height: 200px;
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid var(--default-border-color);
+    cursor: row-resize;
+  }
+
+  .color-wheel-hue-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .color-wheel-hue-pointer {
+    position: absolute;
+    left: -2px;
+    width: calc(100% + 4px);
+    height: 4px;
+    border-radius: 2px;
+    border: 1px solid white;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3);
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+}
